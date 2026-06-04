@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בינה מלאכותית בפרקטיקה - שאלון הכנה</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Assistant -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Heebo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', 'Heebo', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #111827 0%, #030712 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-glow-primary {
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.2);
+        }
+        .neon-glow-success {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        /* Smooth state transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: scale(0.97) translateY(10px);
+        }
+        .fade-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: opacity 400ms ease, transform 400ms ease;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden antialiased">
+
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/10 blur-[120px]"></div>
+        <div class="absolute top-[40%] right-[15%] w-[30%] h-[30%] rounded-full bg-teal-900/10 blur-[120px]"></div>
+        <canvas id="particles-canvas" class="w-full h-full opacity-30"></canvas>
+    </div>
+
+    <!-- Form response target iframe for silent submission -->
+    <iframe name="hidden_iframe" id="hidden_iframe" class="hidden"></iframe>
+    <form 
+        id="google-form" 
+        action="https://docs.google.com/forms/d/e/1FAIpQLSc5kfVs1E56g3ICsaOJ3J_rFQQFoTwXLdXBBKVLq9MRarwtiA/formResponse" 
+        method="POST" 
+        target="hidden_iframe" 
+        class="hidden"
+    >
+        <input type="hidden" name="entry.456713952" id="form-chatgpt">
+        <input type="hidden" name="entry.687157039" id="form-claude">
+        <input type="hidden" name="entry.2702838" id="form-gems">
+        <input type="hidden" name="entry.444740014" id="form-gcanvas">
+        <input type="hidden" name="entry.937294809" id="form-notebooklm">
+        <input type="hidden" name="entry.838736558" id="form-gflow">
+        <input type="hidden" name="entry.1961110767" id="form-lovable">
+        <input type="hidden" name="entry.1365285325" id="form-openevidence">
+        <input type="hidden" name="entry.1589460025" id="form-heygen">
+    </form>
+
+    <!-- Top Header -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 py-6 flex items-center justify-between border-b border-white/5">
+        <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 shadow-md">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-indigo-200">
+                    בינה מלאכותית בפרקטיקה
+                </h1>
+                <p class="text-xs text-indigo-400 font-medium">שאלון הכנה לקראת הסדנא</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Audio Toggle Button -->
+            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition-all duration-300" title="השתק/הפעל שמע">
+                <svg id="sound-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-grow flex items-center justify-center p-4">
+        
+        <!-- ================= WELCOME SCREEN ================= -->
+        <section id="screen-welcome" class="fade-active w-full max-w-xl glass-panel p-8 md:p-10 rounded-3xl text-center neon-glow-primary relative overflow-hidden">
+            <!-- Premium Glowing Elements inside the card -->
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl"></div>
+
+            <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-xs font-semibold tracking-wider uppercase">
+                ⏱️ זמן מילוי: פחות מ-2 דקות
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4 leading-tight">
+                מוכנים לשדרג את <br class="hidden md:inline">כישורי ה-AI שלכם?
+            </h2>
+
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-8 max-w-md mx-auto">
+                משתתפים יקרים, לקראת הסדנא הקרובה, אנו מבצעים מיפוי קצר של כלי הבינה המלאכותית שאתם כבר מכירים או משתמשים בהם ביום-יום. מילוי השאלון יסייע לנו להתאים את התכנים בדיוק לרמה ולצרכים שלכם!
+            </p>
+
+            <button onclick="startSurvey()" class="group relative w-full md:w-auto inline-flex items-center justify-center px-8 py-4 font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-lg transition-all duration-300 hover:scale-[1.03] hover:shadow-indigo-500/20 active:scale-[0.98] overflow-hidden">
+                <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                <span class="relative flex items-center gap-2">
+                    בואו נתחיל בשאלון
+                    <svg class="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                </span>
+            </button>
+        </section>
+
+        <!-- ================= SURVEY QUESTION SCREEN ================= -->
+        <section id="screen-survey" class="hidden w-full max-w-2xl glass-panel p-6 md:p-8 rounded-3xl neon-glow-primary flex flex-col justify-between min-h-[500px]">
+            <!-- Progress Header -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-xs text-slate-400 mb-2 font-medium">
+                    <span id="survey-step-indicator">כלי 1 מתוך 9</span>
+                    <span id="survey-percentage" class="text-indigo-400 font-bold">11% מושלם</span>
+                </div>
+                <!-- Progress Bar container -->
+                <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                    <div id="survey-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-indigo-400 transition-all duration-300 w-[11%]"></div>
+                </div>
+            </div>
+
+            <!-- Active Question Container -->
+            <div id="question-card" class="flex-grow flex flex-col justify-center">
+                <!-- Question Badge & Title -->
+                <div class="flex items-center gap-4 mb-4">
+                    <div id="tool-icon-wrapper" class="p-3 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        <!-- Dynamic SVG Icon here -->
+                        <span id="tool-emoji" class="text-2xl">💬</span>
+                    </div>
+                    <div>
+                        <h3 id="tool-title" class="text-2xl font-bold text-white tracking-wide">ChatGPT</h3>
+                        <p id="tool-subtitle" class="text-indigo-400 text-xs font-semibold uppercase tracking-wider mt-0.5">OpenAI</p>
+                    </div>
+                </div>
+
+                <!-- Question Description -->
+                <p id="tool-description" class="text-slate-300 text-sm leading-relaxed mb-6">
+                    הצ'אטבוט הפופולרי בעולם לכתיבה, סיכום, חשיבה ותכנון משימות.
+                </p>
+
+                <!-- Custom Elegant Options List -->
+                <div class="space-y-3" role="radiogroup" aria-labelledby="tool-title">
+                    <button onclick="selectOption(0)" class="option-btn w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-white/[0.02] text-right hover:bg-white/5 hover:border-indigo-500/30 transition-all duration-200">
+                        <span class="text-slate-200 text-sm md:text-base">לא מכיר/ה בכלל</span>
+                        <div class="radio-indicator w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center transition-all duration-200">
+                            <div class="inner-dot w-2.5 h-2.5 rounded-full bg-indigo-500 scale-0 transition-transform"></div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectOption(1)" class="option-btn w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-white/[0.02] text-right hover:bg-white/5 hover:border-indigo-500/30 transition-all duration-200">
+                        <span class="text-slate-200 text-sm md:text-base">מכיר/ה את השם, אך לא התנסיתי</span>
+                        <div class="radio-indicator w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center transition-all duration-200">
+                            <div class="inner-dot w-2.5 h-2.5 rounded-full bg-indigo-500 scale-0 transition-transform"></div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectOption(2)" class="option-btn w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-white/[0.02] text-right hover:bg-white/5 hover:border-indigo-500/30 transition-all duration-200">
+                        <span class="text-slate-200 text-sm md:text-base">התנסיתי מעט / משתמש/ת לעיתים רחוקות</span>
+                        <div class="radio-indicator w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center transition-all duration-200">
+                            <div class="inner-dot w-2.5 h-2.5 rounded-full bg-indigo-500 scale-0 transition-transform"></div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectOption(3)" class="option-btn w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-white/[0.02] text-right hover:bg-white/5 hover:border-indigo-500/30 transition-all duration-200">
+                        <span class="text-slate-200 text-sm md:text-base">משתמש/ת באופן קבוע ביום-יום (פרטי או מקצועי)</span>
+                        <div class="radio-indicator w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center transition-all duration-200">
+                            <div class="inner-dot w-2.5 h-2.5 rounded-full bg-indigo-500 scale-0 transition-transform"></div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="flex items-center justify-between gap-4 mt-8 pt-4 border-t border-white/5">
+                <button id="btn-prev" onclick="prevQuestion()" class="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-300 bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                    הקודם
+                </button>
+
+                <button id="btn-next" onclick="nextQuestion()" class="flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all rounded-xl disabled:opacity-40 disabled:pointer-events-none">
+                    הבא
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= SUCCESS SCREEN ================= -->
+        <section id="screen-success" class="hidden w-full max-w-lg glass-panel p-8 rounded-3xl text-center neon-glow-success relative overflow-hidden">
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-teal-500/10 rounded-full blur-2xl"></div>
+
+            <div class="w-20 h-20 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <h3 class="text-3xl font-black text-white mb-2 leading-tight">השאלון נשלח בהצלחה!</h3>
+            <p class="text-slate-300 text-sm max-w-sm mx-auto mb-8">
+                תודה על שיתוף הפעולה. המידע נרשם במערכת ויעזור לנו להבטיח סדנא פרקטית, ממוקדת ומלהיבה במיוחד.
+            </p>
+
+            <!-- Personalized Profile Card -->
+            <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-right mb-8">
+                <span class="text-xs font-semibold text-indigo-400 tracking-wider uppercase">פרופיל ה-AI האישי שלך</span>
+                <div class="flex items-center gap-3 mt-1.5 mb-3">
+                    <span id="badge-icon" class="text-3xl">🚀</span>
+                    <h4 id="badge-title" class="text-xl font-bold text-white">מאמץ AI מתחיל</h4>
+                </div>
+                <p id="badge-description" class="text-xs text-slate-400 leading-relaxed">
+                    יש לך היכרות ראשונית עם חלק מהכלים. בסדנא נראה בדיוק איך להפוך אותם לחלק בלתי נפרד מיום העבודה שלך כדי לייעל משימות ולחסוך זמן יקר!
+                </p>
+            </div>
+
+            <button onclick="resetSurvey()" class="px-6 py-3 rounded-xl border border-white/10 bg-white/5 text-xs text-slate-300 hover:bg-white/10 transition-all font-semibold">
+                מילוי שאלון חדש
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer Branding -->
+    <footer class="relative z-10 w-full text-center py-6 border-t border-white/5">
+        <p class="text-xs text-slate-500">
+            נבנה בשילוב בינה מלאכותית מבוססת ראיות ודיוק מקצועי &copy; 2026
+        </p>
+    </footer>
+
+    <script>
+        // Data Structures for the 9 tools (exactly matching the Google Form and the images)
+        const tools = [
+            {
+                id: "chatgpt",
+                entry: "entry.456713952",
+                title: "ChatGPT",
+                subtitle: "של חברת OpenAI",
+                description: "הצ'אטבוט הפופולרי בעולם לכתיבה, סיכום, סיעור מוחות, כתיבת קוד ותכנון משימות.",
+                emoji: "💬"
+            },
+            {
+                id: "claude",
+                entry: "entry.687157039",
+                title: "Claude",
+                subtitle: "של חברת Anthropic",
+                description: "מודל שפה מתקדם המצטיין בכתיבה יצירתית רגישה, ניתוח קבצי קוד מורכבים והבנת טקסטים ארוכים.",
+                emoji: "🔮"
+            },
+            {
+                id: "gems",
+                entry: "entry.2702838",
+                title: "Gems",
+                subtitle: "בתוך מערכת Gemini",
+                description: "יצירת בוטים וסוכנים חכמים מותאמים אישית לצרכים שלך ועוזרים ספציפיים ללמידה או עבודה.",
+                emoji: "💎"
+            },
+            {
+                id: "gcanvas",
+                entry: "entry.444740014",
+                title: "Gemini Canvas",
+                subtitle: "של גוגל",
+                description: "סביבת עבודה צידית ואינטראקטיבית בתוך Gemini המאפשרת עריכה, שכתוב ופיתוח קוד בזמן אמת.",
+                emoji: "🎨"
+            },
+            {
+                id: "notebooklm",
+                entry: "entry.937294809",
+                title: "NotebookLM",
+                subtitle: "של גוגל",
+                description: "כלי לניתוח מעמיק של מסמכים, מקורות מידע עצמיים, יצירת פודקאסטים קוליים דו-שיחיים, סיכומים חכמים ועוד.",
+                emoji: "📓"
+            },
+            {
+                id: "gflow",
+                entry: "entry.838736558",
+                title: "Google Flow / Veo",
+                subtitle: "מחולל הוידאו והמדיה של גוגל",
+                description: "המודל והכלי החדשני של גוגל המאפשר ליצור סרטוני וידאו קצרים באיכות ויזואלית גבוהה מטקסט ותמונות.",
+                emoji: "🎬"
+            },
+            {
+                id: "lovable",
+                entry: "entry.1961110767",
+                title: "Lovable",
+                subtitle: "פיתוח אפליקציות",
+                description: "פלטפורמה פורצת דרך המאפשרת בנייה, פיתוח ועיצוב של אפליקציות ואתרי ווב אינטראקטיביים באמצעות שיחה חופשית.",
+                emoji: "❤️"
+            },
+            {
+                id: "openevidence",
+                entry: "entry.1365285325",
+                title: "OpenEvidence",
+                subtitle: "מבוסס רפואה מדעית",
+                description: "מערכת AI מתקדמת המספקת תשובות קליניות מבוססות מחקרים וראיות לעולם הרפואה והבריאות.",
+                emoji: "🩺"
+            },
+            {
+                id: "heygen",
+                entry: "entry.1589460025",
+                title: "HeyGen",
+                subtitle: "הפקת וידאו חכמה",
+                description: "יצירת סרטונים מקצועיים המבוססים על אוואטרים (דוברים) דיגיטליים אנושיים, שכפול קול ותרגום חכם.",
+                emoji: "👤"
+            }
+        ];
+
+        const optionLabels = [
+            "לא מכיר/ה בכלל",
+            "מכיר/ה את השם, אך לא התנסיתי",
+            "התנסיתי מעט / משתמש/ת לעיתים רחוקות",
+            "משתמש/ת באופן קבוע ביום-יום (פרטי או מקצועי)"
+        ];
+
+        // Global State variables
+        let currentStep = 0;
+        let answers = Array(tools.length).fill(null);
+        let audioMuted = false;
+        let audioCtx = null;
+
+        // Custom Web Audio Controller (Zero external dependencies)
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (audioMuted) return;
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(260, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'select') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(380, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(480, audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'complete') {
+                    const freqs = [330, 392, 523, 659];
+                    freqs.forEach((f, i) => {
+                        const subOsc = audioCtx.createOscillator();
+                        const subGain = audioCtx.createGain();
+                        subOsc.connect(subGain);
+                        subGain.connect(audioCtx.destination);
+                        subOsc.type = 'sine';
+                        subOsc.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.08);
+                        subGain.gain.setValueAtTime(0.05, audioCtx.currentTime + i * 0.08);
+                        subGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4 + i * 0.08);
+                        subOsc.start(audioCtx.currentTime + i * 0.08);
+                        subOsc.stop(audioCtx.currentTime + 0.5 + i * 0.08);
+                    });
+                }
+            } catch (e) {
+                console.warn('Audio play failed: ', e);
+            }
+        }
+
+        function toggleSound() {
+            audioMuted = !audioMuted;
+            const icon = document.getElementById('sound-icon');
+            if (audioMuted) {
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>`;
+                document.getElementById('btn-sound').classList.add('text-rose-400');
+            } else {
+                icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>`;
+                document.getElementById('btn-sound').classList.remove('text-rose-400');
+            }
+            playSound('click');
+        }
+
+        function startSurvey() {
+            playSound('select');
+            switchScreen('screen-welcome', 'screen-survey');
+            showQuestion(0);
+        }
+
+        function switchScreen(fromId, toId) {
+            const from = document.getElementById(fromId);
+            const to = document.getElementById(toId);
+            
+            from.classList.add('fade-enter');
+            setTimeout(() => {
+                from.classList.add('hidden');
+                from.classList.remove('fade-enter', 'fade-active');
+                
+                to.classList.remove('hidden');
+                to.classList.add('fade-enter');
+                to.offsetHeight; // force reflow
+                to.classList.add('fade-active');
+            }, 250);
+        }
+
+        function showQuestion(index) {
+            currentStep = index;
+            const tool = tools[index];
+            
+            // Render text details
+            document.getElementById('tool-title').textContent = tool.title;
+            document.getElementById('tool-subtitle').textContent = tool.subtitle;
+            document.getElementById('tool-description').textContent = tool.description;
+            document.getElementById('tool-emoji').textContent = tool.emoji;
+
+            // Render indicator & progress
+            document.getElementById('survey-step-indicator').textContent = `כלי ${index + 1} מתוך ${tools.length}`;
+            const progressPct = Math.round(((index + 1) / tools.length) * 100);
+            document.getElementById('survey-percentage').textContent = `${progressPct}%`;
+            document.getElementById('survey-progress-bar').style.width = `${progressPct}%`;
+
+            // Style options depending on previous choice
+            const selectedVal = answers[index];
+            const optionElements = document.querySelectorAll('.option-btn');
+            
+            optionElements.forEach((btn, optIdx) => {
+                const indicator = btn.querySelector('.radio-indicator');
+                const dot = btn.querySelector('.inner-dot');
+                
+                if (selectedVal === optIdx) {
+                    btn.className = "option-btn w-full flex items-center justify-between p-4 rounded-xl border border-indigo-500 bg-indigo-500/10 text-right transition-all duration-200";
+                    indicator.className = "radio-indicator w-5 h-5 rounded-full border border-indigo-400 flex items-center justify-center transition-all duration-200";
+                    dot.className = "inner-dot w-2.5 h-2.5 rounded-full bg-indigo-400 scale-100 transition-transform";
+                } else {
+                    btn.className = "option-btn w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-white/[0.02] text-right hover:bg-white/5 hover:border-indigo-500/30 transition-all duration-200";
+                    indicator.className = "radio-indicator w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center transition-all duration-200";
+                    dot.className = "inner-dot w-2.5 h-2.5 rounded-full bg-indigo-500 scale-0 transition-transform";
+                }
+            });
+
+            // Adjust navigation buttons visibility/labels
+            const nextBtn = document.getElementById('btn-next');
+            if (index === tools.length - 1) {
+                nextBtn.innerHTML = `שלח תשובות וסיים שאלון
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>`;
+                nextBtn.className = "flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition-all rounded-xl disabled:opacity-40 disabled:pointer-events-none";
+            } else {
+                nextBtn.innerHTML = `הבא 
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>`;
+                nextBtn.className = "flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all rounded-xl disabled:opacity-40 disabled:pointer-events-none";
+            }
+
+            document.getElementById('btn-prev').disabled = (index === 0);
+            nextBtn.disabled = (answers[index] === null);
+        }
+
+        function selectOption(optIdx) {
+            playSound('click');
+            answers[currentStep] = optIdx;
+            showQuestion(currentStep);
+        }
+
+        function nextQuestion() {
+            if (answers[currentStep] === null) return;
+            
+            playSound('select');
+            if (currentStep < tools.length - 1) {
+                showQuestion(currentStep + 1);
+            } else {
+                // Submit directly without any review screens
+                submitSurvey();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentStep > 0) {
+                playSound('select');
+                showQuestion(currentStep - 1);
+            }
+        }
+
+        // Calculate custom persona based on answers
+        function calculateAIPersona() {
+            const sum = answers.reduce((acc, val) => acc + (val || 0), 0);
+            const avg = sum / tools.length;
+
+            if (avg < 0.6) {
+                return {
+                    name: "חוקר/ת AI מתחיל/ה 🗺️",
+                    badge: "חוקר/ת AI מתחיל/ה",
+                    icon: "🗺️",
+                    desc: "יש לך היכרות ראשונית עם חלק מהמושגים, אך עדיין לא יצא לך להעמיק בעבודה פרקטית יומיומית. בסדנא הזו נעבור צעד-אחר-צעד בצורה ידידותית, נלמד טכניקות מפתח שיחסכו לך שעות רבות, ונבנה לך ביטחון מלא בשימוש יומיומי בכלים המרכזיים!"
+                };
+            } else if (avg < 1.6) {
+                return {
+                    name: "מתנסה AI פעיל/ה 🚀",
+                    badge: "מתנסה AI פעיל/ה",
+                    icon: "🚀",
+                    desc: "אתה כבר מכיר את העוצמה של בינה מלאכותית והתנסית במספר פלטפורמות! בסדנא הקרובה נעבור מרמת 'התנסות אקראית' לרמת 'שיטה מובנית' - נלמד פרומפטינג מתקדם, נבין איך לגרום לכלים השונים לעבוד יחד בסינרגיה ונעזור לך להפוך את ה-AI לשותף העבודה הכי יעיל שלך."
+                };
+            } else if (avg < 2.5) {
+                return {
+                    name: "אלוף/ת AI שימושי/ת ⚡",
+                    badge: "אלוף/ת AI שימושי/ת",
+                    icon: "⚡",
+                    desc: "מדהים! אתה כבר רותם את הבינה המלאכותית על בסיס קבוע ומבין היטב את הערך שלה. בסדנא אנחנו נאתגר אותך עם כלים מורכבים יותר כמו Lovable לבניית אפליקציות, NotebookLM לניהול ידע מתקדם, ונתרגל פרומפטים מורכבים ביותר שיקחו את הביצועים המקצועיים שלך לרמות הגבוהות ביותר בתעשייה."
+                };
+            } else {
+                return {
+                    name: "מומחה/ית AI מוחלט/ת 👑",
+                    badge: "מומחה/ית AI מוחלט/ת",
+                    icon: "👑",
+                    desc: "יוצא מן הכלל! אתה חי ונושם בינה מלאכותית ומשתמש בה כמעט לכל דבר. עבורך, הסדנא תהיה פלטפורמה מעולה לפגוש אנשים ברמה שלך, להתנסות בכלים הנישתיים ביותר (כמו OpenEvidence, Google Flow), לערוך סיעור מוחות על תרחישים מורכבים במיוחד ולבנות סוכנים אוטומטיים מתקדמים!"
+                };
+            }
+        }
+
+        // Post data silently to Google Forms
+        function submitSurvey() {
+            playSound('complete');
+            
+            // Show loading animation on the next button
+            const nextBtn = document.getElementById('btn-next');
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = `
+                <div class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    שולח נתונים...
+                </div>
+            `;
+
+            // Bind values to the hidden form inputs
+            tools.forEach((tool, idx) => {
+                const ansIdx = answers[idx];
+                const valText = optionLabels[ansIdx];
+                const inputElement = document.getElementById(`form-${tool.id}`);
+                if (inputElement) {
+                    inputElement.value = valText;
+                }
+            });
+
+            window.submittedFormNow = true;
+
+            // Submit the hidden Google Form
+            document.getElementById('google-form').submit();
+        }
+
+        // Handle Form Callback load
+        document.getElementById('hidden_iframe').onload = function() {
+            if (window.submittedFormNow) {
+                showSuccessScreen();
+                window.submittedFormNow = false;
+            }
+        };
+
+        function showSuccessScreen() {
+            const profile = calculateAIPersona();
+            document.getElementById('badge-title').textContent = profile.badge;
+            document.getElementById('badge-icon').textContent = profile.icon;
+            document.getElementById('badge-description').textContent = profile.desc;
+
+            // Switch Screen directly to success screen
+            switchScreen('screen-survey', 'screen-success');
+
+            // Trigger gorgeous celebration confetti
+            startConfetti();
+        }
+
+        function resetSurvey() {
+            playSound('click');
+            currentStep = 0;
+            answers = Array(tools.length).fill(null);
+            
+            switchScreen('screen-success', 'screen-welcome');
+        }
+
+        // Confetti Generator (Pure JS using RequestAnimationFrame)
+        function startConfetti() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            const confettiCount = 150;
+            const colors = ['#6366f1', '#a855f7', '#10b981', '#3b82f6', '#f59e0b', '#ec4899'];
+            let confetti = [];
+
+            for (let i = 0; i < confettiCount; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 3 - 1.5
+                });
+            }
+
+            function animateConfetti() {
+                if (!document.getElementById('screen-success').classList.contains('hidden')) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    return;
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                confetti.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+            }
+
+            animateConfetti();
+        }
+
+        // Responsive background particles
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let particles = [];
+        const particleCount = 40;
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 1.5 + 0.5,
+                speedX: Math.random() * 0.2 - 0.1,
+                speedY: Math.random() * 0.2 - 0.1,
+                alpha: Math.random() * 0.5 + 0.2
+            });
+        }
+
+        function animateParticles() {
+            if (document.getElementById('screen-success').classList.contains('hidden')) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+
+                    if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(165, 180, 252, ${p.alpha})`;
+                    ctx.fill();
+                });
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.onload = function() {
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
